@@ -1,0 +1,51 @@
+name: Build & Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: gradle
+
+      - name: Grant execute permission for gradlew
+        run: chmod +x gradlew
+
+      - name: Build APK
+        run: ./gradlew :app:assembleDebug
+
+      - name: Rename APK for Release
+        run: mv app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/SafeEnvironment-${{ github.ref_name }}.apk
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: app/build/outputs/apk/debug/SafeEnvironment-${{ github.ref_name }}.apk
+          generate_release_notes: true
+          body: |
+            ## 🚀 Safe Environment - ${{ github.ref_name }}
+            
+            Build Date: ${{ github.event.head_commit.timestamp || 'N/A' }}
+            
+            This version was automatically compiled and verified by Safe Environment CI/CD.
+            
+            ---
+            *Check the auto-generated notes below for a full list of changes in this version.*
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
