@@ -17,7 +17,7 @@ object LicenseHider {
 
         XposedBridge.log("$TAG: Processing ${lpparam.packageName}")
 
-        fixApplicationInstantiation(lpparam)
+        fixApplicationInstantiation()
         bypassPairip(lpparam)
         bypassStandardLVL(lpparam)
         fakeGmsAvailability(lpparam)
@@ -104,7 +104,7 @@ object LicenseHider {
         } catch (_: Throwable) {}
     }
 
-    private fun fixApplicationInstantiation(lpparam: XC_LoadPackage.LoadPackageParam) {
+    private fun fixApplicationInstantiation() {
         try {
             // Layer 1: ActivityThread (System Hook)
             XposedHelpers.findAndHookMethod(

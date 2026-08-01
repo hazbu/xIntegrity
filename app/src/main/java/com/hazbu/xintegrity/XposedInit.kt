@@ -10,9 +10,9 @@ class XposedInit : IXposedHookLoadPackage {
 
         XposedBridge.log("xIntegrity: Initializing hooks for ${lpparam.packageName}")
 
-        RootHider.handleLoadPackage(lpparam)
-        DevOptionsHider.handleLoadPackage(lpparam)
-        EmulatorHider.handleLoadPackage(lpparam)
+        RootHider.handleLoadPackage()
+        DevOptionsHider.handleLoadPackage()
+        EmulatorHider.handleLoadPackage()
         LicenseHider.handleLoadPackage(lpparam)
     }
 }

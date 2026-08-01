@@ -6,12 +6,11 @@ import android.provider.Settings
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedBridge
 import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 
 object EmulatorHider {
     private const val TAG = "xIntegrity"
 
-    fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
+    fun handleLoadPackage() {
         spoofAbis()
         hookSystemProperties()
         hookJavaSystemProperties()

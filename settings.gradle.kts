@@ -23,5 +23,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Safe Environment"
+rootProject.name = "xIntegrity"
 include(":app")

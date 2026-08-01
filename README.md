@@ -1,6 +1,6 @@
-# Safe Environment
+# xIntegrity
 
-**Safe Environment** is a powerful Xposed module designed to hide sensitive device states and bypass modern application integrity checks. It allows you to run apps that normally restrict usage on rooted devices, emulators, or environments without official Google Play Services.
+**xIntegrity** is a powerful Xposed module designed to hide sensitive device states and bypass modern application integrity checks. It allows you to run apps that normally restrict usage on rooted devices, emulators, or environments without official Google Play Services.
 
 ## 🚀 Features
 
@@ -24,11 +24,10 @@ Sophisticated protection layers inspired by *FuckGoogleLicense*, optimized for s
 ## 🛠️ Requirements
 - Android 9.0+ (API 28+)
 - **LSPosed** (Zygisk) or **NPatch/LSPatch**.
-- Recommended: **x86_64** emulator images for maximum compatibility with modern apps.
 
 ## 📥 Installation
 1. Build the APK and install it on your device/emulator.
-2. Enable the **Safe Environment** module in your Xposed Manager.
+2. Enable the **xIntegrity** module in your Xposed Manager.
 3. Select the target applications in the module's scope.
 4. **Important**: Always **Force Stop** and **Clear Cache** of the target application before launching it for the first time with the module.
 

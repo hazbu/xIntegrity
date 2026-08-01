@@ -2,7 +2,6 @@ package com.hazbu.xintegrity
 
 import de.robv.android.xposed.XC_MethodHook
 import de.robv.android.xposed.XposedHelpers
-import de.robv.android.xposed.callbacks.XC_LoadPackage
 import java.io.File
 import java.io.IOException
 
@@ -51,7 +50,7 @@ object RootHider {
         "/proc/tty/drivers"
     )
 
-    fun handleLoadPackage(lpparam: XC_LoadPackage.LoadPackageParam) {
+    fun handleLoadPackage() {
         // Hook File.exists()
         XposedHelpers.findAndHookMethod(
             File::class.java,
