@@ -12,9 +12,26 @@ object EmulatorHider {
 
     fun handleLoadPackage() {
         spoofAbis()
+        spoofBuildFields()
         hookSystemProperties()
         hookJavaSystemProperties()
         hookSettingsSecure()
+    }
+
+    private fun spoofBuildFields() {
+        try {
+            XposedHelpers.setStaticObjectField(Build::class.java, "BRAND", "google")
+            XposedHelpers.setStaticObjectField(Build::class.java, "MANUFACTURER", "Google")
+            XposedHelpers.setStaticObjectField(Build::class.java, "MODEL", "Pixel 8")
+            XposedHelpers.setStaticObjectField(Build::class.java, "DEVICE", "shiba")
+            XposedHelpers.setStaticObjectField(Build::class.java, "PRODUCT", "shiba")
+            XposedHelpers.setStaticObjectField(Build::class.java, "HARDWARE", "shiba")
+            XposedHelpers.setStaticObjectField(Build::class.java, "BOARD", "shiba")
+            XposedHelpers.setStaticObjectField(Build::class.java, "BOOTLOADER", "shiba-1.0")
+            XposedHelpers.setStaticObjectField(Build::class.java, "FINGERPRINT", "google/shiba/shiba:14/UD1A.230803.041/10808477:user/release-keys")
+            XposedHelpers.setStaticObjectField(Build::class.java, "TAGS", "release-keys")
+            XposedHelpers.setStaticObjectField(Build::class.java, "TYPE", "user")
+        } catch (_: Throwable) {}
     }
 
     private fun spoofAbis() {
@@ -38,6 +55,8 @@ object EmulatorHider {
                         "ro.kernel.qemu" -> param.result = "0"
                         "ro.secure" -> param.result = "1"
                         "ro.debuggable" -> param.result = "0"
+                        "ro.build.tags" -> param.result = "release-keys"
+                        "ro.build.type" -> param.result = "user"
                         // Generic hidden states
                         "ro.boot.flash.locked" -> param.result = "1"
                         "ro.boot.verifiedbootstate" -> param.result = "green"
@@ -48,6 +67,42 @@ object EmulatorHider {
 
             XposedHelpers.findAndHookMethod(systemPropertiesClass, "get", String::class.java, propHook)
             XposedHelpers.findAndHookMethod(systemPropertiesClass, "get", String::class.java, String::class.java, propHook)
+
+            // Hook getInt
+            XposedHelpers.findAndHookMethod(
+                systemPropertiesClass,
+                "getInt",
+                String::class.java,
+                Int::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val key = param.args[0] as String
+                        when (key) {
+                            "ro.secure" -> param.result = 1
+                            "ro.debuggable" -> param.result = 0
+                            "ro.kernel.qemu" -> param.result = 0
+                        }
+                    }
+                }
+            )
+
+            // Hook getBoolean
+            XposedHelpers.findAndHookMethod(
+                systemPropertiesClass,
+                "getBoolean",
+                String::class.java,
+                Boolean::class.javaPrimitiveType,
+                object : XC_MethodHook() {
+                    override fun beforeHookedMethod(param: MethodHookParam) {
+                        val key = param.args[0] as String
+                        when (key) {
+                            "ro.secure" -> param.result = true
+                            "ro.debuggable" -> param.result = false
+                            "ro.kernel.qemu" -> param.result = false
+                        }
+                    }
+                }
+            )
         } catch (e: Throwable) {
             XposedBridge.log("$TAG: Failed to hook SystemProperties: ${e.message}")
         }
